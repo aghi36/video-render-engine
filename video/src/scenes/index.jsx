@@ -5,13 +5,17 @@ import {Pop, Icon} from './common.jsx';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 
-// Chat bubble typing a question, plus a spinning price tag
+// Chat bubble typing a question, plus an optional tag.
+// With props.amount the tag badge counts up to that number (prefix default "$") and props.tag is the caption;
+// without props.amount the badge just shows props.tag (no number is ever invented).
 const Chat = ({sc, p}) => {
   const f = useCurrentFrame();
   const q = p.question || '';
   const typed = q.slice(0, Math.floor(interpolate(f, [8, 45], [0, q.length], clamp)));
   const tagAt = at(sc, p.tagAt, 40);
-  const digits = Math.floor(interpolate(f, [tagAt, tagAt + 40], [0, 999999], clamp));
+  const hasAmount = typeof p.amount === 'number' && isFinite(p.amount);
+  const shown = hasAmount ? interpolate(f, [tagAt, tagAt + 40], [0, p.amount], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
+  const amountText = `${p.prefix ?? '$'}${shown.toLocaleString('en-US', {minimumFractionDigits: p.decimals || 0, maximumFractionDigits: p.decimals || 0})}${p.suffix || ''}`;
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', fontFamily: F}}>
       <Pop style={{background: C.panel, border: `2px solid ${C.line}`, borderRadius: 28, padding: '34px 44px', width: 1000, boxShadow: '0 30px 80px #0008'}}>
@@ -23,11 +27,11 @@ const Chat = ({sc, p}) => {
           {typed}<span style={{opacity: f % 20 < 10 ? 1 : 0, color: C.acc}}>|</span>
         </div>
       </Pop>
-      {p.tag && <Pop at={tagAt} style={{position: 'absolute', right: 230, top: 640}}>
+      {(p.tag || hasAmount) && <Pop at={tagAt} style={{position: 'absolute', right: 230, top: 640}}>
         <div style={{background: C.acc, color: '#1A0E05', fontWeight: 900, fontSize: 64, padding: '18px 38px', borderRadius: 18, boxShadow: `0 0 60px ${C.acc}88`, transform: `rotate(${Math.sin(f / 6) * 3 - 6}deg)`}}>
-          $ {String(digits).padStart(6, '0').replace(/(\d{3})(\d{3})/, '$1,$2')}
+          {hasAmount ? amountText : p.tag}
         </div>
-        <div style={{color: C.dim, fontSize: 26, textAlign: 'center', marginTop: 12}}>{p.tag}</div>
+        {hasAmount && <div style={{color: C.dim, fontSize: 26, textAlign: 'center', marginTop: 12}}>{p.tag}</div>}
       </Pop>}
     </AbsoluteFill>
   );
