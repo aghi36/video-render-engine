@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
 import {C, F, at} from '../theme.js';
 import {Pop, Icon} from './common.jsx';
 
@@ -151,4 +151,87 @@ const Title = ({sc, p}) => {
   );
 };
 
-export const SCENES = {chat: Chat, stamp: Stamp, flow: Flow, bars: Bars, stat: Stat, list: List, title: Title};
+// Full-screen photo with slow Ken Burns move. Credit line is required (e.g. "NASA/JPL-Caltech").
+// props: src (https URL of a public-domain / licensed image), credit, caption?, captionAt?, move: in|out|left|right|up|down
+const Photo = ({sc, p}) => {
+  const f = useCurrentFrame();
+  const dur = Math.max(60, Math.round(((sc.end ?? sc.start + 6) - sc.start + 0.5) * 30));
+  const t = interpolate(f, [0, dur], [0, 1], clamp);
+  const m = p.move || 'in';
+  const scale = m === 'out' ? 1.18 - 0.14 * t : 1.04 + 0.14 * t;
+  const dx = m === 'left' ? 60 - 120 * t : m === 'right' ? -60 + 120 * t : 0;
+  const dy = m === 'up' ? 40 - 80 * t : m === 'down' ? -40 + 80 * t : 0;
+  const cap = at(sc, p.captionAt, 20);
+  return (
+    <AbsoluteFill style={{background: '#000', fontFamily: F}}>
+      {p.src && <Img src={/^https?:/.test(p.src) ? p.src : staticFile(p.src)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale}) translate(${dx}px, ${dy}px)`}}/>}
+      <AbsoluteFill style={{background: 'linear-gradient(transparent 55%, #000c)'}}/>
+      {p.caption && <Pop at={cap} style={{position: 'absolute', left: 120, bottom: 230, maxWidth: 1300}}>
+        <div style={{color: C.text, fontSize: 64, fontWeight: 900, lineHeight: 1.1, textShadow: '0 4px 30px #000'}}>{p.caption}</div>
+      </Pop>}
+      <div style={{position: 'absolute', right: 40, bottom: 28, color: '#ffffffb0', fontSize: 22}}>{p.credit ? `Image: ${p.credit}` : ''}</div>
+    </AbsoluteFill>
+  );
+};
+
+// Pull quote with attribution, words light up as they are spoken
+const Quote = ({sc, p}) => {
+  const f = useCurrentFrame();
+  const words = (p.text || '').split(' ');
+  const per = Math.max(2, Math.floor(60 / Math.max(1, words.length)));
+  return (
+    <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', fontFamily: F, padding: '0 220px'}}>
+      <div style={{color: C.acc, fontSize: 220, fontWeight: 900, lineHeight: 0.6, alignSelf: 'flex-start'}}>“</div>
+      <div style={{fontSize: 68, fontWeight: 800, lineHeight: 1.25, textAlign: 'center'}}>
+        {words.map((w, i) => <span key={i} style={{color: f > 8 + i * per ? C.text : C.line}}>{w} </span>)}
+      </div>
+      {p.by && <Pop at={10 + words.length * per} style={{marginTop: 40}}><div style={{color: C.dim, fontSize: 34}}>— {p.by}</div></Pop>}
+    </AbsoluteFill>
+  );
+};
+
+// Two columns side by side (then vs now, US vs UK, myth vs math). props: heading?, left {title, items[]}, right {title, items[]}, rightAt?
+const Compare = ({sc, p}) => {
+  const r = at(sc, p.rightAt, 30);
+  const col = (c, delay, color) => (
+    <Pop at={delay} style={{flex: 1, background: C.panel, border: `2px solid ${color}`, borderRadius: 28, padding: '40px 48px'}}>
+      <div style={{color, fontSize: 52, fontWeight: 900, marginBottom: 26}}>{c?.title}</div>
+      {(c?.items || []).map((it, i) => <div key={i} style={{color: C.text, fontSize: 44, fontWeight: 600, marginBottom: 22}}>• {it}</div>)}
+    </Pop>
+  );
+  return (
+    <AbsoluteFill style={{fontFamily: F, padding: '150px 140px', justifyContent: 'flex-start'}}>
+      {p.heading && <div style={{color: C.text, fontSize: 60, fontWeight: 900, textAlign: 'center', marginBottom: 50}}>{p.heading}</div>}
+      <div style={{display: 'flex', gap: 60, alignItems: 'flex-start', marginTop: 40}}>{col(p.left, 5, C.blue)}{col(p.right, r, C.acc)}</div>
+    </AbsoluteFill>
+  );
+};
+
+// Horizontal timeline; each point appears on its cue word. props: heading?, points [{label, sub?, at?}]
+const Timeline = ({sc, p}) => {
+  const f = useCurrentFrame();
+  const pts = p.points || []; const n = Math.max(1, pts.length);
+  const cues = pts.map((q, i) => at(sc, q.at, 10 + i * 30));
+  const last = Math.max(...cues, 1);
+  const prog = interpolate(f, [0, last + 15], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{fontFamily: F}}>
+      {p.heading && <div style={{position: 'absolute', top: 140, width: '100%', textAlign: 'center', color: C.text, fontSize: 62, fontWeight: 900}}>{p.heading}</div>}
+      <div style={{position: 'absolute', left: 160, top: 560, width: 1600, height: 8, background: C.line, borderRadius: 4}}/>
+      <div style={{position: 'absolute', left: 160, top: 560, width: 1600 * prog, height: 8, background: C.acc, borderRadius: 4}}/>
+      {pts.map((q, i) => {
+        const x = 160 + (1600 / (n - 1 || 1)) * (n === 1 ? 0.5 : i);
+        return (
+          <Pop key={i} at={cues[i]} style={{position: 'absolute', left: x - 150, top: 470, width: 300, textAlign: 'center'}}>
+            <div style={{width: 40, height: 40, borderRadius: 20, background: C.acc, margin: '0 auto 0', boxShadow: `0 0 30px ${C.acc}`, transform: 'translateY(52px)'}}/>
+            <div style={{color: C.text, fontSize: 44, fontWeight: 900, marginTop: i % 2 ? 140 : -150}}>{q.label}</div>
+            {q.sub && <div style={{color: C.dim, fontSize: 28, marginTop: 8}}>{q.sub}</div>}
+          </Pop>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+export const SCENES = {chat: Chat, stamp: Stamp, flow: Flow, bars: Bars, stat: Stat, list: List, title: Title,
+  photo: Photo, quote: Quote, compare: Compare, timeline: Timeline};

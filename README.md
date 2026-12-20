@@ -4,7 +4,7 @@ Turns a scene script (JSON) into a 1080p motion-graphics video with an AI voice 
 and word-by-word captions, rendered with Remotion.
 
 - `tts/make_voice.py`: narration per scene plus word timings.
-- `video/`: Remotion scene library (`chat`, `stamp`, `flow`, `bars`, `stat`, `list`, `title`).
+- `video/`: Remotion scene library (`chat`, `stamp`, `flow`, `bars`, `stat`, `list`, `title`, `photo`, `quote`, `compare`, `timeline`).
 - `examples/sample.json`: script format.
 - `.github/workflows/render.yml`: jobs arrive encrypted and results leave encrypted (key in the `RENDER_KEY` secret).
 
