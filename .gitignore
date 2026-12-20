@@ -1,0 +1,8 @@
+node_modules/
+video/out/
+video/public/voice.wav
+video/src/episode.json
+models/
+job/
+sealed/
+__pycache__/

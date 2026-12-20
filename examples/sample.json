@@ -1,0 +1,92 @@
+{
+ "title": "Sample: where does a chatbot question go?",
+ "pillar": "Business breakdown",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "sources": [],
+ "scenes": [
+  {
+   "type": "chat",
+   "text": "Every time you ask ChatGPT a question, somebody pays for it.",
+   "props": {
+    "app": "ChatGPT",
+    "question": "How do index funds actually work?",
+    "tag": "WHO PAYS?",
+    "tagAt": "somebody"
+   }
+  },
+  {
+   "type": "stamp",
+   "text": "Not you. At least, not directly.",
+   "props": {
+    "big": "NOT",
+    "accent": "YOU.",
+    "sub": "at least, not directly",
+    "subAt": "at"
+   }
+  },
+  {
+   "type": "flow",
+   "text": "Your question travels to a data center, packed with Nvidia chips, that burn through electricity from the local power grid.",
+   "props": {
+    "heading": "Where your question goes",
+    "nodes": [
+     {
+      "icon": "user",
+      "label": "You"
+     },
+     {
+      "icon": "server",
+      "label": "Data center",
+      "at": "data"
+     },
+     {
+      "icon": "chip",
+      "label": "Nvidia chips",
+      "at": "nvidia"
+     },
+     {
+      "icon": "bolt",
+      "label": "Power grid",
+      "at": "electricity"
+     }
+    ]
+   }
+  },
+  {
+   "type": "bars",
+   "text": "And that bill is exploding.",
+   "props": {
+    "heading": "The AI compute bill",
+    "note": "Illustrative figures for this sample",
+    "unit": "$B",
+    "labels": [
+     "2022",
+     "2023",
+     "2024",
+     "2025",
+     "2026"
+    ],
+    "values": [
+     1,
+     2.4,
+     5,
+     9,
+     16
+    ],
+    "shakeAt": "exploding"
+   }
+  },
+  {
+   "type": "title",
+   "text": "So who is really covering it? Let's follow the money.",
+   "props": {
+    "line1": "Who is",
+    "accent": "really",
+    "line2": "paying for AI?",
+    "button": "FOLLOW THE MONEY \u2192",
+    "buttonAt": "follow"
+   }
+  }
+ ]
+}

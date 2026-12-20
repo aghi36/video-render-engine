@@ -1,0 +1,15 @@
+{
+  "name": "mbe-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "remotion render src/index.jsx Main out/video.mp4 --props=src/episode.json",
+    "still": "remotion still src/index.jsx Main out/still.png --props=src/episode.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.550"
+  }
+}
