@@ -39,6 +39,8 @@ jobs:
         with: {node-version: 22, cache: npm, cache-dependency-path: video/package-lock.json}
       - working-directory: video
         run: npm ci --silent
+      - name: Images
+        run: python3 tools/prefetch_images.py video/src/episode.json video/public
       - name: Render
         working-directory: video
         run: npx remotion render src/index.jsx Main out/video.mp4 --props=src/episode.json --browser-executable="$(which google-chrome)" --concurrency=100% --crf=20 --log=error
@@ -46,6 +48,6 @@ jobs:
         run: |
           mkdir -p sealed
           tar czf - -C video/out video.mp4 -C ../src episode.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:RENDER_KEY -out sealed/output.bin
-          rm -rf video/out job video/src/episode.json video/public/voice.wav
+          rm -rf video/out job video/src/episode.json video/public/voice.wav video/public/img
       - uses: actions/upload-artifact@v4
         with: {name: "${{ inputs.job_id }}", path: sealed/output.bin, retention-days: 3}
