@@ -23,6 +23,12 @@ jobs:
           if [ "$PAYLOAD" = "example" ]; then cp examples/sample.json job/script.json;
           else printf '%s' "$PAYLOAD" | base64 -d | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:RENDER_KEY | gunzip > job/script.json; fi
           python3 -c "import json;json.load(open('job/script.json'))" && echo "job ok"
+      - name: Font for Shorts
+        # The runner has no Inter, so text would fall back to Liberation Sans.
+        run: |
+          grep -q '"format": *"short"' job/script.json || exit 0
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null
+          fc-list | grep -qi 'Inter' && echo "font ok"
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip, cache-dependency-path: tts/requirements.txt}
       - run: pip install -q -r tts/requirements.txt
