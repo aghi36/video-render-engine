@@ -14,9 +14,14 @@ ep = json.load(open(script_path))
 k = Kokoro(os.path.join(md, "kokoro-v1.0.int8.onnx"), os.path.join(md, "voices-v1.0.bin"))
 SR, LEAD, GAP = 24000, 0.3, 0.35
 chunks, t = [np.zeros(int(LEAD * SR), np.float32)], LEAD
-for sc in ep["scenes"]:
+cap = 60 if ep.get("format") == "short" else None  # a Short never runs past 60 s; it ends after a whole scene
+for n, sc in enumerate(ep["scenes"]):
     a, sr = k.create(sc["text"], voice=ep.get("voice", "am_michael"), speed=ep.get("speed", 1.0), lang="en-us")
     d = len(a) / sr
+    if cap and n > 1 and t + d + 0.6 > cap:
+        ep["scenes"] = ep["scenes"][:n]
+        print(f"short: stopped before scene {n} to stay under {cap}s")
+        break
     words = sc["text"].split()
     tot = sum(len(w) + 1 for w in words)
     c, wt = t, []
