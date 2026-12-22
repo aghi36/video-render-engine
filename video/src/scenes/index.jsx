@@ -6,7 +6,7 @@ import {Pop, Icon} from './common.jsx';
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 
 // Chat bubble typing a question, plus an optional tag.
-// With props.amount the tag badge counts up to that number (prefix default "$") and props.tag is the caption;
+// With props.amount the tag badge counts up to that number (prefix default "$", none when there is a suffix such as " km") and props.tag is the caption;
 // without props.amount the badge just shows props.tag (no number is ever invented).
 const Chat = ({sc, p}) => {
   const f = useCurrentFrame();
@@ -15,7 +15,7 @@ const Chat = ({sc, p}) => {
   const tagAt = at(sc, p.tagAt, 40);
   const hasAmount = typeof p.amount === 'number' && isFinite(p.amount);
   const shown = hasAmount ? interpolate(f, [tagAt, tagAt + 40], [0, p.amount], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
-  const amountText = `${p.prefix ?? '$'}${shown.toLocaleString('en-US', {minimumFractionDigits: p.decimals || 0, maximumFractionDigits: p.decimals || 0})}${p.suffix || ''}`;
+  const amountText = `${p.prefix ?? (p.suffix ? '' : '$')}${shown.toLocaleString('en-US', {minimumFractionDigits: p.decimals || 0, maximumFractionDigits: p.decimals || 0})}${p.suffix || ''}`;
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', fontFamily: F}}>
       <Pop style={{background: C.panel, border: `2px solid ${C.line}`, borderRadius: 28, padding: '34px 44px', width: 1000, boxShadow: '0 30px 80px #0008'}}>

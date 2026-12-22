@@ -5,6 +5,7 @@ and word-by-word captions, rendered with Remotion.
 
 - `tts/make_voice.py`: narration per scene plus word timings.
 - `video/`: Remotion scene library (`chat`, `stamp`, `flow`, `bars`, `stat`, `list`, `title`, `photo`, `quote`, `compare`, `timeline`).
+- `"format": "short"` in the script renders 1080x1920 with the layouts in `video/src/scenes/vertical.jsx` (extra scene `hook` {text}), 60 seconds at most.
 - `examples/sample.json`: script format.
 - `.github/workflows/render.yml`: jobs arrive encrypted and results leave encrypted (key in the `RENDER_KEY` secret).
 
