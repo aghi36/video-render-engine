@@ -11,3 +11,9 @@ and word-by-word captions, rendered with Remotion.
 
 Remotion is free for individuals and companies of up to 3 people (remotion.dev/license).
 Kokoro model files: github.com/thewh1teagle/kokoro-onnx.
+
+## Shows (format "show")
+
+Stand-alone Shorts. `world: "host"` uses `video/src/show/host.jsx` (one component per scene, characters in `cast.jsx`);
+`zoom`, `lineup` and `descent` are continuous worlds in `worlds.jsx`. `tts/mix_show.py` adds self-made music, `tools/icons.py`
+copies the icons a job uses (Fluent Emoji Flat, Microsoft, MIT licence).

@@ -26,7 +26,7 @@ jobs:
       - name: Font for Shorts
         # The runner has no Inter, so text would fall back to Liberation Sans.
         run: |
-          grep -q '"format": *"short"' job/script.json || exit 0
+          grep -Eq '"format": *"(short|show)"' job/script.json || exit 0
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null
           fc-list | grep -qi 'Inter' && echo "font ok"
       - uses: actions/setup-python@v5
@@ -41,12 +41,14 @@ jobs:
           done
       - name: Voice
         run: KOKORO_DIR=models python tts/make_voice.py job/script.json video/public/voice.wav video/src/episode.json
+      - name: Music and sounds for a show
+        run: python3 tts/mix_show.py video/public/voice.wav video/src/episode.json
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: video/package-lock.json}
       - working-directory: video
         run: npm ci --silent
       - name: Images
-        run: python3 tools/prefetch_images.py video/src/episode.json video/public
+        run: python3 tools/prefetch_images.py video/src/episode.json video/public && python3 tools/icons.py video/src/episode.json video
       - name: Render
         working-directory: video
         run: npx remotion render src/index.jsx Main out/video.mp4 --props=src/episode.json --browser-executable="$(which google-chrome)" --concurrency=100% --crf=20 --log=error
