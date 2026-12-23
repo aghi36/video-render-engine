@@ -42,9 +42,12 @@ const Stamp = ({sc, p}) => {
   const f = useCurrentFrame(); const {fps} = useVideoConfig();
   const s = spring({frame: f, fps, config: {damping: 9, stiffness: 220}});
   const sub = at(sc, p.subAt, 20);
+  // long statements shrink so they stay within two lines and leave room for the sub line
+  const n = `${p.big || ''} ${p.accent || ''}`.trim().length;
+  const size = p.size || Math.max(110, Math.min(240, Math.round(240 * 22 / Math.max(n, 1))));
   return (
     <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', fontFamily: F}}>
-      <div style={{fontSize: p.size || 240, fontWeight: 900, color: C.text, letterSpacing: -6, textAlign: 'center', transform: `scale(${interpolate(s, [0, 1], [2.2, 1])}) rotate(-3deg)`, opacity: s}}>
+      <div style={{fontSize: size, ...(n > 22 ? {lineHeight: 1.05, maxWidth: 1720} : {}), fontWeight: 900, color: C.text, letterSpacing: -6, textAlign: 'center', transform: `scale(${interpolate(s, [0, 1], [2.2, 1])}) rotate(-3deg)`, opacity: s}}>
         {p.big} <span style={{color: C.acc}}>{p.accent}</span>
       </div>
       {p.sub && <div style={{fontSize: 56, color: C.dim, marginTop: 10, opacity: interpolate(f, [sub, sub + 10], [0, 1], clamp)}}>{p.sub}</div>}
