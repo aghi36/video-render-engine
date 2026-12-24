@@ -125,7 +125,13 @@ const lineup = (g, t, scenes) => { const {txt, pop, lay, box} = pen(g, t); g.fil
   const kx = [], kw = []; B.forEach((b, i) => { const W = b.r * 2 / (i ? .56 : .66), p = B[i - 1], at = q => q.x - (q === B[0] ? 0 : q.r * 2 / .56 * .17); if (p) { kx.push([b.a, at(p)]); kw.push([b.a, p.r * 2 / (i > 1 ? .56 : .66) * 1.05]); } kx.push([b.a + (p ? 1.6 : 0), at(b)]); kw.push([b.a + (p ? 1.6 : 0), W]); }); const all = scenes[scenes.length - 1]; if (all.props?.all) { const b = B[B.length - 1]; const l = B[0].x - B[0].r, e = b.x + b.r * (b.ring ? 1.75 : 1); kw.push([all.start, b.r * 2 / .56 * 1.05], [all.start + 2.2, (e - l) * 1.1]); kx.push([all.start, b.x - b.r * 2 / .56 * .17], [all.start + 2.2, (l + e) / 2]); }
   const lin = (K2, u) => { if (u <= K2[0][0]) return K2[0][1]; for (let i = 1; i < K2.length; i++) if (u < K2[i][0]) { const [a, va] = K2[i - 1], [b, vb] = K2[i]; return va + (vb - va) * sm((u - a) / (b - a)); } return K2[K2.length - 1][1]; };
   const W = logk(kw, t), cx = lin(kx, t), k = 1080 / W, base = 1230; stars(g, 0); g.save();
-  B.forEach((b, i) => { if (t < b.a - .3) return; const X = 540 + (b.x - cx) * k, r = b.r * k; if (r < 1.5) { if (Math.abs(X - 540) < 560) { g.fillStyle = '#fff'; g.fillRect(X - 1.5, base - 3, 3, 3); } return; } if (X + r > -400 && X - r < 1500 && r < 6000) ball(g, X, base - r, r, b, t); if (r > 24 && r < 200 && X - r > 0 && X + r < 1080) txt(b.name, X, base + 62, 40, '#A9C8F0', 'center', r * 2); });
+  B.forEach((b, i) => { if (t < b.a - .3) return; const X = 540 + (b.x - cx) * k, r = b.r * k; if (r < 1.5) { if (Math.abs(X - 540) < 560) { g.fillStyle = '#fff'; g.fillRect(X - 1.5, base - 3, 3, 3); } return; } if (X + r > -400 && X - r < 1500 && r < 6000) ball(g, X, base - r, r, b, t); if (r > 24 && r < 200 && X - r > 0 && X + r < 1080) {
+      // Names wider than their small body would run into the next one: put those on rows of their own, joined by a thin line.
+      const wide = q => q.name.length * 28 > q.r * 2 * 1080 / kw[kw.length - 1][1]; // measured at the final zoom, so rows do not jump
+      const row = all.props?.all && t > all.start && wide(b) ? B.slice(i + 1).filter(wide).length + 1 : 0;
+      if (row) { g.fillStyle = '#A9C8F088'; g.fillRect(X - 1.5, base + 8, 3, 16 + row * 52); }
+      txt(b.name, X, base + 62 + row * 52, 40, '#A9C8F0', 'center', row ? 300 : r * 2);
+    } });
   g.restore(); const c = [...B].reverse().find(b => t >= b.a); if (c && !(all.props?.all && t > all.start)) { lay(pop(c.a + .9), () => txt(c.name, 540, 330, 104, '#fff')); const a = say(c.sc, c.bigAt, 2); if (c.big && t > a) lay(pop(a), () => box(c.big, c.small, 540, 455, BL)); } else if (all.props?.big) { const a = say(all, all.props.bigAt, 1); lay(pop(a), () => box(all.props.big, all.props.small, 540, 400, BL)); } };
 
 // Descent: one long fall. props: {name, colors: [top, bottom], depth, big, small, bigAt, fx}; the counter runs between the scenes' depths.
