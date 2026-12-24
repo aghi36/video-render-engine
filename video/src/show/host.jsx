@@ -56,7 +56,7 @@ const Fee = ({f, m, sc, p}) => { const pay = wat(sc, p.payAt, 70), up = wat(sc, 
   <g transform={`translate(${bx} ${by}) scale(${s})`}>{k < .02 && <path d="M-46 0 v66 h-24 M46 0 v66 h24" {...O} strokeWidth={16} fill="none"/>}<g transform={`translate(0 ${Math.sin(f / 7) * 4})`}><Product icon={p.product} f={f} lx={k > 0 ? 0 : .8} ly={k > 0 ? .5 : 0} m={k > .9 ? .6 : 0}/></g></g>
   <Banner f={f} sc={sc} list={p.banners} s={76}/></>; };
 const Receipt = ({f, m, sc, p}) => { const a = wat(sc, p.fromAt, 100), b = p.to == null ? 1e6 : wat(sc, p.toAt, a + 40), h = ip(f, [0, 60], [260, 850], {...cl, easing: Easing.out(Easing.cubic)});
-  const line = (at, y, t) => f > at && <g opacity={ip(f, [at, at + 6], [0, 1], cl)}><T x={300} y={y} s={44} c={K} a="start" w={800}>{t}</T><path d={`M${790} ${y - 16} l14 16 l28 -34`} fill="none" stroke="#2F8F6B" strokeWidth={10}/></g>;
+  const line = (at, y, t) => f > at && <g opacity={ip(f, [at, at + 6], [0, 1], cl)}><T x={300} y={y} s={Math.min(44, 470 / (t.length * .56))} c={K} a="start" w={800}>{t}</T><path d={`M${790} ${y - 16} l14 16 l28 -34`} fill="none" stroke="#2F8F6B" strokeWidth={10}/></g>;
   const lo = ip(f, [a, a + 20], [0, p.from], cl), hi = ip(f, [b, b + 26], [0, p.to || 0], {...cl, easing: Easing.out(Easing.cubic)}); const c = n => money(n, p);
   return <><rect width={1080} height={1920} fill="#2E3C5C"/>{[...Array(9)].map((_, i) => <rect key={i} x={i * 130 - 20} width={64} height={1920} fill="#33436680"/>)}
   <clipPath id="rc"><rect x={0} y={260} width={1080} height={h + 60}/></clipPath><g clipPath="url(#rc)"><path d={`M230 200 H850 V${260 + h} ${[...Array(10)].map((_, i) => `l-31 ${i % 2 ? -28 : 28} l-31 ${i % 2 ? 28 : -28}`).join(' ')}Z`} fill="#FFFDF6" {...O}/>
