@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show format only: put a quiet self-made music bed and cue sounds under the voice, and store the mouth movement (env).
+"""Shows and tales: put a quiet self-made music bed and cue sounds under the voice, and store the mouth movement (env).
 
 usage: mix_show.py <voice.wav> <episode.json>   (rewrites both; does nothing for other formats)
 Everything is synthesised here, so there is no music licence. Tempo and key change with the title.
@@ -9,7 +9,7 @@ import numpy as np, soundfile as sf
 
 wav, js = sys.argv[1:3]
 ep = json.load(open(js))
-if ep.get("format") != "show":
+if ep.get("format") not in ("show", "tale"):
     sys.exit()
 v, SR = sf.read(wav)
 v = np.concatenate([v, np.zeros(max(0, int(ep["duration"] * SR) - len(v)))])
@@ -21,7 +21,7 @@ json.dump(ep, open(js, "w"), indent=1)
 seed = zlib.crc32(ep.get("title", "").encode())
 rng, key = np.random.default_rng(seed), seed % 7 - 3
 b, t = np.zeros_like(v), np.arange(len(v)) / SR
-hz = lambda m: 440 * 2 ** ((m + key - 69) / 12)
+hz = lambda m, key: 440 * 2 ** ((m + key - 69) / 12)
 norm = lambda s: re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
@@ -57,33 +57,56 @@ def cues(x):
             yield from cues(w)
 
 
-host = ep.get("world", "host") == "host"
-if host:  # walking bass and brushes
+def band(a, e, seed, key, quiet=1.):
+    """walking bass and brushes from a to e seconds"""
     beat = 60 / (96 + seed % 17)
     bass = [[36, 36, 39, 41, 36, 36, 43, 41], [36, 43, 41, 39, 36, 43, 46, 43], [36, 39, 43, 39, 41, 44, 43, 39]][seed % 3]
-    for i in range(int(ep["duration"] / beat)):
-        put(tone(hz(bass[i // 2 % 8] + 12 * (i % 2)), .5, 7), i * beat, .075)
+    for i in range(int((e - a) / beat)):
+        put(tone(hz(bass[i // 2 % 8] + 12 * (i % 2), key), .5, 7), a + i * beat, .075 * quiet)
         if i % 2:
-            put(rng.normal(size=1200) * np.exp(-np.arange(1200) / 180), i * beat, .012)
+            put(rng.normal(size=1200) * np.exp(-np.arange(1200) / 180), a + i * beat, .012 * quiet)
         if i % 4 == 3:
             for m in (60, 63, 67):
-                put(tone(hz(m), .35, 11), (i + .5) * beat, .018)
-else:  # slow pad
+                put(tone(hz(m, key), .35, 11), a + (i + .5) * beat, .018 * quiet)
+
+
+def pad(a, e, seed, key):
+    """slow chords from a to e seconds"""
     chords = [(45, 52, 57, 60), (41, 48, 57, 60), (38, 50, 57, 65), (45, 52, 59, 64)]
-    for n in range(int(ep["duration"] // 11) + 1):
-        a, e = n * 11, n * 11 + 13
-        g = np.clip((t - a) / 2, 0, 1) * np.clip((e - t) / 2, 0, 1)
+    for n in range(int((e - a) // 11) + 1):
+        x, y = a + n * 11, min(a + n * 11 + 13, e + 2)
+        i, j = int(x * SR), min(len(b), int(y * SR))
+        u = t[i:j]
+        g = np.clip((u - x) / 2, 0, 1) * np.clip((y - u) / 2, 0, 1)
         for m in chords[(n + seed) % 4]:
-            f = hz(m)
-            b += g * .011 * (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 1.003 * t) + .2 * np.sin(4 * np.pi * f * t))
-for n, sc in enumerate(ep["scenes"]):
-    if n or not host:
-        put(whoosh(.4 if host else 1.7), sc["start"] - (.35 if host else .1), .12 if host else .15)
-    for w in dict.fromkeys(cues(sc.get("props") or {})):
-        hit = next((x["s"] for x in sc["words"] if w and norm(x["w"]).startswith(norm(w))), None)
-        if hit:
-            put(tone(1318 if host else 660, .6, 7), hit + .12, .045)
-            put(tone(1760 if host else 990, .6, 7), hit + .2, .04)
+            f = hz(m, key)
+            b[i:j] += g * .011 * (np.sin(2 * np.pi * f * u) + .5 * np.sin(2 * np.pi * f * 1.003 * u) + .2 * np.sin(4 * np.pi * f * u))
+
+
+# A tale changes tempo, key and pattern with every chapter, so eight minutes never loop one bed.
+scenes, tale = ep["scenes"], ep["format"] == "tale"
+parts = [n for n, sc in enumerate(scenes) if n == 0 or (tale and sc.get("chapter"))]
+for k, n in enumerate(parts):
+    ch = scenes[n].get("chapter") or {} if tale else {}
+    a = scenes[n]["start"] if n else 0
+    last = k + 1 == len(parts)
+    e = ep["duration"] if last else scenes[parts[k + 1]]["start"]
+    host = (ch if tale else ep).get("world", "host") == "host"
+    sd, ky = seed + k * 5, key + (0, 5, 2, -2, 3)[k % 5]
+    if host:
+        band(a, e - (0 if last else .5), sd, ky, .8 if tale else 1.)
+    else:
+        pad(a, e, sd, ky)
+    for m in range(n, len(scenes) if last else parts[k + 1]):
+        sc = scenes[m]
+        if m and (not tale or m == n) or not (host or tale):
+            put(whoosh(.4 if host else 1.7), sc["start"] - (.35 if host else .1), (.12 if host else .15) * (.7 if tale else 1))
+        for w in dict.fromkeys(cues(sc.get("props") or {})):
+            hit = next((x["s"] for x in sc["words"] if w and norm(x["w"]).startswith(norm(w))), None)
+            if hit:
+                g = .6 if tale else 1
+                put(tone(1318 if host else 660, .6, 7), hit + .12, .045 * g)
+                put(tone(1760 if host else 990, .6, 7), hit + .2, .04 * g)
 loud = env[env > env.max() * .1]
 mix = (v + b) * (10 ** (-15 / 20) / np.sqrt(np.mean(loud ** 2)))  # speech at about -14 LUFS
 mix = np.where(np.abs(mix) > .6, np.sign(mix) * (.6 + .28 * np.tanh((np.abs(mix) - .6) / .28)), mix)
