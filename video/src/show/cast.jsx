@@ -70,9 +70,9 @@ const Tag = ({x, y, f, at = 0, children, c = GOLD, s = 62, rot = -2}) => { const
 const Coin = ({x, y, r = 34}) => <g><circle cx={x} cy={y} r={r} fill={GOLD} {...O} strokeWidth={6}/><T x={x} y={y + r * .42} s={r * 1.2} c="#8A5A10">$</T></g>;
 
 const Store = ({x, y, on, s = 1}) => <g transform={`translate(${x} ${y}) scale(${s})`} opacity={on ? 1 : .35}><rect x={-52} y={-40} width={104} height={80} fill={on ? '#FFE9A8' : '#54648A'} {...O} strokeWidth={5}/><path d="M-62 -40 L-50 -74 H50 L62 -40Z" fill={on ? '#E4572E' : '#3E4C70'} {...O} strokeWidth={5}/><rect x={-16} y={0} width={32} height={40} fill={on ? '#8A6136' : '#3E4C70'}/></g>;
-export const Caps = ({scenes, acc, y = 1440}) => { const t = useCurrentFrame() / 30; const sc = scenes.find(s => t >= s.start - .05 && t <= s.end + .25); if (!sc) return null;
-  let cur = sc.words.findIndex(w => t >= w.s && t < w.e); if (cur < 0) cur = t < sc.words[0].s ? 0 : sc.words.length - 1; const c = Math.floor(cur / 3) * 3, ws = sc.words.slice(c, c + 3), sz = Math.min(80, 860 / (ws.map(w => w.w).join(' ').length * .62));
-  return <div style={{position: 'absolute', top: y, width: '100%', textAlign: 'center', fontFamily: F, fontWeight: 900, fontSize: sz, lineHeight: 1.1, WebkitTextStroke: '16px #120C18', paintOrder: 'stroke fill', color: '#fff'}}>{ws.map((w, i) => <span key={i} style={{color: c + i === cur ? acc : '#fff'}}>{w.w}{' '}</span>)}</div>; };
+export const Caps = ({scenes, acc, y = 1440, per = 3, size = 80, max = 860, line = 16}) => { const t = useCurrentFrame() / 30; const sc = scenes.find(s => t >= s.start - .05 && t <= s.end + .25); if (!sc) return null;
+  let cur = sc.words.findIndex(w => t >= w.s && t < w.e); if (cur < 0) cur = t < sc.words[0].s ? 0 : sc.words.length - 1; const c = Math.floor(cur / per) * per, ws = sc.words.slice(c, c + per), sz = Math.min(size, max / (ws.map(w => w.w).join(' ').length * .62));
+  return <div style={{position: 'absolute', top: y, width: '100%', textAlign: 'center', fontFamily: F, fontWeight: 900, fontSize: sz, lineHeight: 1.1, WebkitTextStroke: `${line}px #120C18`, paintOrder: 'stroke fill', color: '#fff'}}>{ws.map((w, i) => <span key={i} style={{color: c + i === cur ? acc : '#fff'}}>{w.w}{' '}</span>)}</div>; };
 
 // Everyday objects come from Fluent Emoji Flat (Microsoft, MIT); tools/icons.py copies the ones a job uses into it.
 let ICONS = {};

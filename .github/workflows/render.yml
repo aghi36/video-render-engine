@@ -26,7 +26,7 @@ jobs:
       - name: Font for Shorts
         # The runner has no Inter, so text would fall back to Liberation Sans.
         run: |
-          grep -Eq '"format": *"(short|show)"' job/script.json || exit 0
+          grep -Eq '"format": *"(short|show|tale)"' job/script.json || exit 0
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null
           fc-list | grep -qi 'Inter' && echo "font ok"
       - uses: actions/setup-python@v5
@@ -41,7 +41,7 @@ jobs:
           done
       - name: Voice
         run: KOKORO_DIR=models python tts/make_voice.py job/script.json video/public/voice.wav video/src/episode.json
-      - name: Music and sounds for a show
+      - name: Music and sounds for a show or tale
         run: python3 tts/mix_show.py video/public/voice.wav video/src/episode.json
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: video/package-lock.json}
